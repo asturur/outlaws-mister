@@ -39,6 +39,23 @@ class GalleryTests(unittest.TestCase):
         self.assertIn("76 sectors, 426 walls, 274 plane triangles per side", result.stdout)
         self.assertIn("19 textures, 14 placements", result.stdout)
         self.assertIn("1204 triangles", result.stdout)
+        self.assertIn("spawn to center range passed", result.stdout)
+        self.assertIn("12 plates, 36 actions and bonus gate passed", result.stdout)
+        self.assertIn("shooting, reload and reset passed", result.stdout)
+
+    def test_bad_gameplay_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "game-data"
+            shutil.copytree(ROOT / "game-data", data)
+            for name in ("BGY5.NWX", "IJPISTOL.NWX", "GALLERY.INF", "AIR.PHY", "PISTOL.WAV"):
+                with self.subTest(name=name):
+                    path = data / name
+                    original = path.read_bytes()
+                    path.write_bytes(original[:18])
+                    result = self.check(data)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Gallery:", result.stderr)
+                    path.write_bytes(original)
 
     def test_damaged_resources(self):
         with tempfile.TemporaryDirectory() as tmp:

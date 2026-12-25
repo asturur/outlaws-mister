@@ -89,6 +89,20 @@ def prepare(read, out):
             require(re.fullmatch(r"[A-Z0-9_~-]+\.PCX", key), "Unexpected Gallery reference")
             selected[key] = resources[key]
     require(len(selected) == 24, "Expected the original CD 2 Gallery data")
+    selected["GALLERY.INF"] = geo["GALLERY.INF"]
+    objects = lab(read("OLOBJ.LAB"))
+    weapons = lab(read("OLWEAP.LAB"))
+    for name in ("CIDJAMES.ITM", "PLAYER.ITM"):
+        selected[name] = objects[name]
+    selected["AIR.PHY"] = lab(read("OUTLAWS.LAB"))["AIR.PHY"]
+    for name in ("IPISTOL.ITM", "IJPISTOL.NWX"):
+        selected[name] = weapons[name]
+    for actor in ["HORSEND", "MAX", "POODLE", "SQUIRREL"] + [f"BGY{i}" for i in range(1, 10)]:
+        for ext in (".ITM", ".NWX"):
+            selected[actor + ext] = objects[actor + ext]
+    sounds = lab(read("OLSFX.LAB"))
+    for name in ("PISTOL", "PRELOAD", "PISTOUT", "JAJUMP", "LANDLITE", "UNLOCK", "COOL2", "HVYSTOP"):
+        selected[name + ".WAV"] = sounds[name + ".WAV"]
     out.mkdir(parents=True, exist_ok=True)
     for name, blob in selected.items():
         dest = out / name

@@ -1,12 +1,12 @@
 # Outlaws on MiSTer
 
-An experimental viewer for the shooting gallery on the second Outlaws CD. You can fly from the canyon entrance to the target lanes using the original geometry, textures and palette tables. The viewer reads the player start from the map and adds 5.5 units for eye height.
+An experimental single-player shooting range built from the second Outlaws CD. You can walk from the canyon to the target lanes, step on plates, open shutters, shoot through the grates and return to the horse. Use `--lane` to start across from an open target.
 
-The [viewer source](https://github.com/asturur/TheForceEngine/tree/dda9f1819c15f48b1a8d44d80a0ecd054bd978ea/TheForceEngine/TFE_Outlaws/Gallery) lives on the [pinedra-outlaws branch](https://github.com/asturur/TheForceEngine/tree/pinedra-outlaws). It uses TFE's polygon triangulator and a separate fixed-function OpenGL target. The regular Dark Forces build stays independent.
+The source is in `TheForceEngine/TheForceEngine/TFE_Outlaws/Gallery` on [pinedra-outlaws](https://github.com/asturur/TheForceEngine/tree/pinedra-outlaws). The executable uses TFE’s polygon triangulator, a separate fixed-function OpenGL target and a 120 Hz gameplay simulation. The Dark Forces build stays independent.
 
-**Current scope** — Static floors, ceilings, walls, openings, grates and a sky panorama. Movement ignores collision. The viewer reads all 14 placements but only uses the player. There are no actors, scripted targets, working doors, combat or sound. Lighting, texture alignment and sky projection are provisional. See [the development notes](outlaw.md) for the other maps and the integration plan.
+**Current scope** — This prototype implements the flat Gallery map, a subset of its INF actions, stationary targets, primary pistol fire and eight original sound effects. Target behavior, scoring, movement and weapon timing are provisional. There is no enemy AI, damage to the player, secondary fire, campaign, music or save system. See [the development notes](outlaw.md).
 
-## View Gallery on the desktop
+## Play on the desktop
 
 Install Git, Python 3.9+, CMake 3.18+, Ninja, a C++14 compiler, SDL2 development files with CMake support and desktop OpenGL with legacy fixed-function support.
 
@@ -19,27 +19,43 @@ python3 scripts/prepare.py "$HOME/Downloads/OUTLAWS_2.BIN"
 ./build/host/outlaws-gallery game-data
 ```
 
-Setup clones the engine at a pinned revision and leaves existing checkouts untouched. The extractor reads the original MODE1/2352 CD 2 image directly. You can also pass a directory containing the CD 2 versions of `OLGEO.LAB`, `OUTLAWS.LAB` and `OLTEX.LAB`. It writes 24 files under `game-data/` and refuses to replace conflicting files. No game files are included. Keep data, screenshots and SDK libraries local.
+Setup uses a pinned engine revision and leaves existing checkouts untouched. Run preparation again if you previously used the static viewer. The extractor reads the original MODE1/2352 CD 2 image directly or a directory containing the CD 2 versions of `OLGEO.LAB`, `OUTLAWS.LAB`, `OLTEX.LAB`, `OLOBJ.LAB`, `OLWEAP.LAB` and `OLSFX.LAB`. It writes 64 files under `game-data/` and refuses to replace conflicting files. Keep data, screenshots and SDK libraries local.
 
-| Action | Keyboard | SDL controller connected at startup |
+### Quick start
+
+```sh
+./build/host/outlaws-gallery game-data --lane
+```
+
+Stand on the raised strip in front of a grate to start its light and shutter. The grate blocks movement but allows gunfire. The reticle flashes red on a hit. Each distinct target adds one mark on the right, even if it survives. The large rounds on the left show the loaded cylinder and the small marks show the reserve. Reload between lanes. After seven main shutters open, the northeast passage opens. Use the horse near the canyon start to end the run and print your score.
+
+The map faces north. The arrow shows the player. Red targets turn green when hit. The blue marker is the horse. Use the map in the black corridors.
+
+| Action | Keyboard / mouse | SDL controller connected at startup |
 | --- | --- | --- |
-| Move | W A S D | Left stick |
-| Turn and look | Arrow keys | Right stick |
-| Rise / descend | E / Q | Right / left trigger |
-| Move faster | Hold left Shift | — |
-| Reset to spawn | R | Start |
+| Move / aim | W A S D / mouse or arrows | Left / right stick |
+| Run / crouch | Left Shift / C | Left shoulder / B |
+| Jump | Space | A |
+| Fire | Left click or F | Right trigger or right shoulder |
+| Reload one round at a time | R | X |
+| Toggle map | M | D-pad up |
+| Use horse | E | Right stick click |
+| Pause / resume | P | Start |
+| Reset run | F5 | Y |
 | Quit | Escape | Back |
 
-## Check the viewer
+Use `--fly` for the static viewer with E/Q or triggers for vertical movement and R or Start to reset the camera. Use `--map` to start gameplay with the map open.
+
+## Check the build
 
 ```sh
 python3 scripts/test.py
 ./build/host/outlaws-gallery game-data --check
 ./build/host/outlaws-gallery game-data --capture build/entrance.ppm
-./build/host/outlaws-gallery game-data --camera -468 5.5 239 0 4 --capture build/range.ppm
+./build/host/outlaws-gallery game-data --lane --capture build/range.ppm
 ```
 
-The check runs without a window. Expect 76 sectors, 426 walls, 274 triangles per floor or ceiling set, 19 world textures and 1,204 world triangles. The camera accepts X, Y, Z, yaw and pitch. Y points up and yaw zero faces positive Z. Both angles use degrees. Omit `--capture` to explore from that position.
+The headless check walks from spawn to the center lane, tests the shutter, hits, reload and reset, then visits each trigger individually and verifies the bonus gate and horse exit. Expect 76 sectors, 426 walls, 274 triangles per floor or ceiling set, 19 world textures and 1,204 world triangles. For a free-camera capture use `--fly --camera X Y Z YAW PITCH`. Y points up and yaw zero faces positive Z. Both angles use degrees. Omit `--capture` to explore from that position.
 
 ## Build for Pinedra
 
@@ -52,6 +68,6 @@ export PINEDRA_SDK=/path/to/pinedra-sdk-0.5.81
 python3 scripts/prepare.py "$HOME/Downloads/OUTLAWS_2.BIN" --out build/arm/game-data
 ```
 
-For a private test on a configured Pinedra system, put `outlaws-gallery`, `lib/`, `run-hdmi.sh` and `game-data/` together in a dedicated directory. Run `sh run-hdmi.sh --check` to verify loading, then `sh run-hdmi.sh` for 800 × 600 HDMI. The ARM loader and mesh passed under emulation. Display and controls still need verification on a board.
+For a private test on a configured Pinedra system, put `outlaws-gallery`, `lib/`, `run-hdmi.sh` and `game-data/` together in a dedicated directory. Run `sh run-hdmi.sh --check` to verify loading, then `sh run-hdmi.sh` for 800 × 600 HDMI. Gameplay checks passed under ARMv7 emulation. HDMI, audio output, controls and performance still need verification on a board.
 
 This repository's scripts are licensed under GPL v2. The engine, SDK and original game data retain their respective licenses.

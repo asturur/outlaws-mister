@@ -1,10 +1,16 @@
 # Outlaws support in The Force Engine on MiSTer
 
-## Gallery viewer status
+## Gallery gameplay status
 
-The [build and test instructions](README.md) cover a standalone viewer in [TFE_Outlaws/Gallery](https://github.com/asturur/TheForceEngine/tree/dda9f1819c15f48b1a8d44d80a0ecd054bd978ea/TheForceEngine/TFE_Outlaws/Gallery). The host build renders the static CD 2 map from the player start. The ARM build passes the same geometry checks under emulation. Real hardware and gameplay still need testing.
+The [build and test instructions](README.md) cover the standalone Gallery prototype in `TFE_Outlaws/Gallery` on the engine’s `pinedra-outlaws` branch. The engine revision is pinned by `scripts/setup.sh`. This still bypasses TFE’s runtime LAB reader and game selection. The baseline descriptions below refer to the original Dark Forces checkout.
 
-The viewer uses a small external extractor and TFE's polygon code. It bypasses the engine's runtime LAB reader and game selection. Those remain open tasks for the integrated game. The baseline descriptions and plans below refer to the original Dark Forces checkout.
+The player and weapon profile comes from CD 2 AIR.PHY, PLAYER.ITM, CIDJAMES.ITM and IPISTOL.ITM. The map supplies gravity, portal flags and stable sector and wall IDs. The new reader uses the first idle pose for each placed NWX sprite and selected IJPISTOL frames. Vertical NWX columns in these sprites store the bottom pixel first. The host extractor now reads OLOBJ, OLWEAP and OLSFX alongside the three original viewer archives.
+
+Gallery’s 12 one-shot line triggers each control a light, shutter and pressure plate. The CRITTERS ceiling consumes NEXT_STOP events from the first nine lanes. Its seventh advance opens the passage. The FLICKER and FLICK2 sectors share a light cycle. The horse interaction uses HORSEND’s radius and ends the session. This is a Gallery-specific subset of INF behavior. General message routing, event masks, timing and collision with moving actors remain open.
+
+`--check` exercises the continuous route from spawn to the center lane, grate collision, two shots on BGY5, cartridge accounting, reset, every trigger and the horse exit. This passes on the host and under ARMv7 emulation. Actual MiSTer input, display, audio and performance need a hardware run. Compare against original gameplay before treating run speed, crouch, weapon cadence, static target poses or the distinct-target score as accurate. The primary shot uses an instantaneous ray through open sectors and a sprite opacity test. No AI or campaign state is simulated.
+
+Drover revision 597de72e supplied terminology and resource references for this work. The readers, movement, collision, shot handling, sound mixer and triggers were implemented independently against the supplied CD data.
 
 ## Decision and first milestone
 

@@ -21,3 +21,8 @@ __pycache__/
 *.nwx
 *.lvb
 *.obb
+
+*.[Ii][Nn][Ff]
+*.[Ii][Tt][Mm]
+*.[Pp][Hh][Yy]
+*.[Ww][Aa][Vv]
