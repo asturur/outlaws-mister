@@ -101,7 +101,7 @@ def prepare(read, out):
                  "IINK", "ISHOVEL", "ICROWBAR", "IGEAR1", "IDOC", "ICHICK", "IBPLATE", "IOIL", "ILANTERN"):
         selected[icon + ".NWX"] = objects[icon + ".NWX"]
     system = lab(read("OUTLAWS.LAB"))
-    for name in ("AIR.PHY", "INFO.LAF", "HBADGE.NWX"):
+    for name in ("AIR.PHY", "INFO.LAF", "HBADGE.NWX", "OLWON.PCX"):
         selected[name] = system[name]
     for name in ("IPISTOL.ITM", "IJPISTOL.NWX", "IRIFLE.ITM", "IJRIFLE.NWX", "ISGUN.ITM", "IJSHTGUN.NWX"):
         selected[name] = weapons[name]

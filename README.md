@@ -14,9 +14,13 @@ Gunfire leaves up to 64 wall marks per level. Smoke dissipates over six frames. 
 
 Remaining work includes underwater visuals and swimming physics, enemy movement and attack patterns, special boss behavior, drop timing, exact HUD spacing, some puzzle and switch behavior, and comparison of the movie timing and audio mix with the original. More detail is in [the engine notes](outlaw.md).
 
+## Pinedra Collection
+
+When using the Collection package, skip the standalone build. Clone this repository with Git and follow **Prepare your own CDs** below. Copy the complete `game-data` folder into the Collection install folder, keeping its name and subfolders. Choose **Outlaws** and install. The installer uses your copy of OLWON.PCX from OUTLAWS.LAB for the game picture. Keep the two original disc images on your computer.
+
 ## Build
 
-Use Git, CMake, Ninja, Bash, Python 3.9 or later and the Pinedra ARM toolchain. The tested SDK is 0.5.81 with Zig 0.16.0. Use absolute paths. The local checkout needs the engine revision pinned in scripts/setup.sh. A fresh clone will only work once that revision is published on pinedra-outlaws.
+Use Git, CMake, Ninja, Bash, Python 3.9 or later and the Pinedra ARM toolchain. The tested SDK is 0.5.81 with Zig 0.16.0. Use absolute paths. The setup script clones the pinedra-outlaws branch and checks the pinned engine revision.
 
 ```sh
 git clone https://github.com/asturur/outlaws-mister.git
