@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-revision=550e1bf8deb7c581be0852061423229364846ff2
+revision=8b02863d5b5a6dfab4fb983a2f4cedfa0c88c85e
 if [[ ! -e TheForceEngine ]]; then
     git clone --single-branch --branch pinedra-outlaws \
         https://github.com/asturur/TheForceEngine.git TheForceEngine

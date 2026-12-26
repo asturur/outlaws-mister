@@ -93,7 +93,8 @@ def prepare(read, out):
     selected["GALLERY.INF"] = geo["GALLERY.INF"]
     objects = lab(read("OLOBJ.LAB"))
     weapons = lab(read("OLWEAP.LAB"))
-    for name in ("CIDJAMES.ITM", "PLAYER.ITM", "INTHEART.NWX", "INTNERGY.NWX", "NUMBERS.NWX"):
+    for name in ("CIDJAMES.ITM", "PLAYER.ITM", "INTHEART.NWX", "INTNERGY.NWX", "NUMBERS.NWX",
+                 "BULLETHL.NWX", "SMOKE.NWX", "IOIL.ITM"):
         selected[name] = objects[name]
     for icon in ("INTERFAC", "IBADGE", "IDOCBAG", "IELIXER", "ISCOPE", "IIRONKEY", "IBRSSKEY",
                  "ISTEEKEY", "ISQRKEYA", "ISQRKEYB", "ISQRKEYC", "ISQRKEYD", "ISQRKEYE", "IRKEY",
@@ -116,7 +117,7 @@ def prepare(read, out):
     sounds = lab(read("OLSFX.LAB"))
     for name in ("PISTOL", "PRELOAD", "PISTOUT", "JAJUMP", "LANDLITE", "UNLOCK", "COOL2", "HVYSTOP",
                  "SINGLE", "RIFLE", "SRELOAD", "RRELOAD", "JADIE", "RICOCHET", "DOUBLE", "SAWED", "GATLSHOT", "JAB",
-                 "THROW", "EXPLODE", "CONNECT", "CASHOPEN"):
+                 "THROW", "EXPLODE", "CONNECT", "CASHOPEN", "LIGHT"):
         selected[name + ".WAV"] = sounds[name + ".WAV"]
     save(selected, out)
     print(f"Gallery: {len(selected)} local resources in {out}")
