@@ -31,3 +31,9 @@ __pycache__/
 *.[Rr][Cc][Ss]
 outlaws.progress*
 outlaws.test-progress*
+*.pcm
+*.olv
+*.3DO
+*.MSC
+*.SAN
+*.tfe

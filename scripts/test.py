@@ -1,8 +1,10 @@
-"""Run from a host checkout with local CD 2 resources and a built viewer."""
+"""Test the local converters and validate the inputs to TFE on MiSTer."""
 from pathlib import Path
-import shutil
+import re
+import zlib
 import struct
-import subprocess
+from media import soundtrack
+from story import lines
 import tempfile
 import unittest
 
@@ -28,74 +30,117 @@ class ArchiveTests(unittest.TestCase):
                 prepare(lambda name: empty, Path(tmp))
 
 
-class GalleryTests(unittest.TestCase):
-    def check(self, data):
-        return subprocess.run([ROOT / "build/host/outlaws-gallery", data, "--check"],
-                              capture_output=True, text=True)
-
-    def test_scene(self):
-        result = self.check(ROOT / "game-data")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("76 sectors, 426 walls, 274 plane triangles per side", result.stdout)
-        self.assertIn("19 textures, 14 placements", result.stdout)
-        self.assertIn("1204 triangles", result.stdout)
-        self.assertIn("death, respawn and weapon inventory passed", result.stdout)
-        self.assertIn("spawn to center range passed", result.stdout)
-        self.assertIn("12 plates, 36 actions and bonus gate passed", result.stdout)
-        self.assertIn("shooting, reload and reset passed", result.stdout)
-
-    @unittest.skipUnless((ROOT / "game-data/story/OUTLAWS.RCS").exists(), "prepare both discs")
-    def test_campaign(self):
-        app = ROOT / "build/host/outlaws-gallery"
-        data = ROOT / "game-data"
-        result = subprocess.run([app, data, "--inspect"], capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        order = [line.split()[1] for line in result.stdout.splitlines() if line.startswith("Cleared ")]
-        self.assertEqual(order, "HIDEOUT TOWN TRAIN CANYON MILL SIMMS MINER CLIFF RANCH".split())
-        with tempfile.TemporaryDirectory() as tmp:
-            checkpoint = Path(tmp) / "outlaws.progress"
-            for saved, expected in (("TOWN", "TOWN"), ("MILL", "MILL"), ("COMPLETE", "HIDEOUT")):
-                checkpoint.write_text(saved)
-                result = subprocess.run([app, data, "--campaign", "--check"], cwd=tmp,
-                                        capture_output=True, text=True)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("Cleared " + expected, result.stdout)
-                self.assertEqual(checkpoint.read_text(), saved)
-            result = subprocess.run([app, data, "--mission", "10"], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1)
-
-    def test_bad_gameplay_data(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            data = Path(tmp) / "game-data"
-            shutil.copytree(ROOT / "game-data", data)
-            for name in ("BGY5.NWX", "IJPISTOL.NWX", "GALLERY.INF", "AIR.PHY", "PISTOL.WAV"):
-                with self.subTest(name=name):
-                    path = data / name
-                    original = path.read_bytes()
-                    path.write_bytes(original[:18])
-                    result = self.check(data)
-                    self.assertEqual(result.returncode, 1)
-                    self.assertIn("Gallery:", result.stderr)
-                    path.write_bytes(original)
-
-    def test_damaged_resources(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            data = Path(tmp) / "game-data"
-            data.mkdir()
-            for src in (ROOT / "game-data").iterdir():
-                if src.suffix in {".PCX", ".LVB", ".OBB"}:
-                    shutil.copyfile(src, data / src.name)
-            for name in ("GALLERY.LVB", "GALLERY.OBB", "OLPAL.PCX"):
-                path = data / name
-                original = path.read_bytes()
-                path.write_bytes(original[:-1])
-                result = self.check(data)
-                self.assertEqual(result.returncode, 1)
-                self.assertIn("Truncated", result.stderr)
-                path.write_bytes(original)
-            (data / "OLPAL.PCX").unlink()
-            self.assertIn("Cannot open", self.check(data).stderr)
+    def test_iact(self):
+        def chunk(name, body):
+            return name + struct.pack('>I', len(body)) + body + bytes(len(body) % 2)
+        samples = bytes([0x12, 0x7f, 0xff, 0x80, 0x12, 0x34, 0x80, 0xab, 0xcd])+bytes(2044)
+        packet = struct.pack('>H', len(samples))+samples
+        prefix = bytes([8, 0, 46, 0])+bytes(14)
+        clip = chunk(b'ANIM', b''.join(chunk(b'FRME', chunk(b'IACT', prefix+piece))
+                                     for piece in (packet[:100], packet[100:])))
+        pcm = soundtrack(clip)
+        self.assertEqual(len(pcm), 4096)
+        self.assertEqual(struct.unpack_from('<hhHH', pcm), (254, -4, 0x1234, 0xabcd))
 
 
-if __name__ == "__main__":
+DATA = ROOT/'game-data'
+
+
+@unittest.skipUnless((DATA/'story/OUTLAWS.RCS').exists(), 'Prepare the two discs for campaign checks')
+class CampaignTests(unittest.TestCase):
+    def test_routes(self):
+        route = [f[1] for f in lines((DATA/'story/OUTLAWS.RCS').read_bytes()) if f[0] == 'LEVEL:']
+        self.assertEqual(route, 'HIDEOUT TOWN TRAIN CANYON MILL SIMMS MINER CLIFF RANCH'.split())
+        total = 0
+        for name in route:
+            folder = DATA/'story'/name
+            inf = (folder/'WORLD.INF').read_bytes()
+            total += sum(f[0]=='CLASS:' for f in lines(inf))
+            sectors = {f[1] for f in lines((folder/'WORLD.LVT').read_bytes()) if f[0]=='NAME' and len(f)>1}
+            for row in lines(inf):
+                if row[0]=='ITEM:':
+                    self.assertIn(row[3], sectors, name)
+            actors = list(lines((folder/'ACTORS.TXT').read_bytes()))
+            self.assertTrue(any(f[1]=='BOSS' for f in actors))
+            for row in actors:
+                self.assertEqual(len(row), 8)
+                path = (DATA if row[2].endswith('.3DO') else folder)/row[2]
+                self.assertTrue(path.is_file(), path)
+            self.assertIn(b'CD_TRACK', (folder/'WORLD.MSC').read_bytes().upper())
+        self.assertEqual(total, 742)
+
+    def test_combat_profiles(self):
+        keys = set()
+        for combat in DATA.glob('story/*/COMBAT.TXT'):
+            folder = combat.parent
+            drops = {r[0]: r for r in lines((folder/'LOOT.TXT').read_bytes())}
+            for row in lines(combat.read_bytes()):
+                self.assertEqual(len(row), 8)
+                for sound in row[5:]:
+                    if sound != '-':
+                        self.assertTrue((DATA/'story'/sound).is_file(), sound)
+                if row[1] == '-':
+                    continue
+                loot = drops[row[1]]
+                self.assertIn(len(loot), (8, 10, 12))
+                art = (DATA if loot[2].endswith('.3DO') else folder)/loot[2]
+                self.assertTrue(art.is_file(), art)
+                if 100 <= int(loot[4]) <= 102:
+                    keys.add(int(loot[4]))
+        self.assertEqual(keys, {100, 101, 102})
+
+    def test_water(self):
+        pairs = 0
+        for level in DATA.glob('story/*/WORLD.LVT'):
+            rooms = []
+            for row in lines(level.read_bytes()):
+                if row[0] == 'SECTOR':
+                    rooms.append({})
+                if not rooms:
+                    continue
+                if row[0] in ('VADJOIN', 'FLAGS'):
+                    rooms[-1][row[0]] = int(row[1])
+                if row[0] in ('FLOOR','CEILING') and row[1] == 'Y':
+                    rooms[-1][row[0]] = float(row[2])
+            for i, room in enumerate(rooms):
+                other = room['VADJOIN']
+                if other < 0 or room['FLAGS'] & 128:
+                    continue
+                self.assertEqual(rooms[other]['VADJOIN'], i)
+                self.assertTrue(rooms[other]['FLAGS'] & 128)
+                self.assertEqual(room['FLOOR'], rooms[other]['CEILING'])
+                pairs += 1
+        self.assertEqual(pairs, 125)
+
+    def test_events(self):
+        hideout = DATA/'story/HIDEOUT'
+        text = (hideout/'WORLD.INF').read_text(encoding='latin1').upper()
+        self.assertRegex(text, r'NAME:\s+AWINTRIG\s+NUM:\s+#31815')
+        self.assertIn('GBRSSKEY PICKUP GBRSSKEY.NWX 2 101', (hideout/'ACTORS.TXT').read_text())
+        self.assertRegex((DATA/'story/TRAIN/WORLD.INF').read_text(encoding='latin1'), r'MESSAGE:\s+END_LEVEL')
+
+    @unittest.skipUnless((DATA/'media/IN_SHB.olv').exists(), 'Media is optional')
+    def test_local_media(self):
+        media = DATA/'media'
+        self.assertEqual(len(list(media.glob('*.olv'))), 11)
+        for movie in media.glob('*.olv'):
+            with movie.open('rb') as src:
+                tag, frames, rate = struct.unpack('<4sII', src.read(12))
+                self.assertEqual((tag, rate), (b'OLV1', 12))
+                for i in range(frames):
+                    count, = struct.unpack('<I', src.read(4))
+                    if i in (0, frames//2, frames-1):
+                        self.assertEqual(len(zlib.decompress(src.read(count))), 640*480+1024)
+                    else:
+                        src.seek(count, 1)
+                self.assertEqual(src.tell(), movie.stat().st_size)
+                duration = movie.with_suffix('.pcm').stat().st_size/192000
+                self.assertLess(abs(duration-frames/rate), 2, movie.name)
+        for msc in DATA.glob('story/*/WORLD.MSC'):
+            for r in lines(msc.read_bytes()):
+                if r[0]=='CD_TRACK':
+                    self.assertTrue((media/f'{r[1]}_{r[2]}.pcm').is_file())
+
+
+if __name__ == '__main__':
     unittest.main()

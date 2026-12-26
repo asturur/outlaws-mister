@@ -1,4 +1,4 @@
-"""Read only the Gallery resources from the user's second disc or installed LABs."""
+"""Extract local Gallery and optional campaign assets from the user’s discs."""
 import argparse
 from story import campaign, source
 import os
@@ -54,7 +54,7 @@ def cd_files(image):
 
     def read(name):
         start, length = entries[name]
-        require(length <= 64 * 1024**2, "Unexpected archive size")
+        require(length <= (128 if name.endswith(".SAN") else 64) * 1024**2, "Unexpected archive size")
         return extent(start, length)
 
     return read
@@ -101,9 +101,16 @@ def prepare(read, out):
     for actor in ["HORSEND", "MAX", "POODLE", "SQUIRREL"] + [f"BGY{i}" for i in range(1, 10)]:
         for ext in (".ITM", ".NWX"):
             selected[actor + ext] = objects[actor + ext]
+    for weapon in ("IFIST", "IKNIFE", "IDYNAM", "IGATGUN", "IDBSGUN", "ISAWGUN", "PDYNAM"):
+        selected[weapon + ".ITM"] = weapons[weapon + ".ITM"]
+    for pose in ("IJFIST", "IJKNIFE", "IJDYNAM", "IGATGUN", "IJDBSGUN", "IJSAWGUN"):
+        selected[pose + ".NWX"] = weapons[pose + ".NWX"]
+    for shape in ("GDYNAM.3DO", "GKNIFE.3DO"):
+        selected[shape] = objects[shape]
     sounds = lab(read("OLSFX.LAB"))
     for name in ("PISTOL", "PRELOAD", "PISTOUT", "JAJUMP", "LANDLITE", "UNLOCK", "COOL2", "HVYSTOP",
-                 "SINGLE", "RIFLE", "SRELOAD", "RRELOAD", "JADIE", "RICOCHET"):
+                 "SINGLE", "RIFLE", "SRELOAD", "RRELOAD", "JADIE", "RICOCHET", "DOUBLE", "SAWED", "GATLSHOT", "JAB",
+                 "THROW", "EXPLODE", "CONNECT"):
         selected[name + ".WAV"] = sounds[name + ".WAV"]
     save(selected, out)
     print(f"Gallery: {len(selected)} local resources in {out}")
@@ -136,4 +143,4 @@ if __name__ == "__main__":
                 with source(args.disc1, cd_files) as read1:
                     campaign(read1, read2, args.out / "story", lab, save)
     except (ValueError, KeyError, OSError, struct.error) as error:
-        parser.exit(1, f"Cannot prepare Gallery: {error}\n")
+        parser.exit(1, f"Cannot prepare Outlaws: {error}\n")
