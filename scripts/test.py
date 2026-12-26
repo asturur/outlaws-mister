@@ -69,6 +69,8 @@ class CampaignTests(unittest.TestCase):
             offset, width, rows = struct.unpack_from("<I4xII", font, 544 + 16*i)
             self.assertLessEqual(offset + width*rows, size)
         self.assertTrue((DATA/"CASHOPEN.WAV").is_file())
+        for sound in ("DOOR1", "DOOR2", "DOOR3", "DOOR4", "DOOR5", "DOORCLS"):
+            self.assertTrue((DATA/"story"/(sound+".WAV")).is_file(), sound)
         for name in ("IBRSSKEY", "IIRONKEY", "ILANTERN", "IOIL", "IBPLATE", "IDOCBAG", "ISCOPE"):
             data = (DATA/(name+".NWX")).read_bytes()
             offset, = struct.unpack_from("<I", data, 24)
