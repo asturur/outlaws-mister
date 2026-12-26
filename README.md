@@ -4,7 +4,7 @@ This development port runs Outlaws in The Force Engine on MiSTer with Pinedra. T
 
 **Campaign status** — Gallery and all nine story levels load from your own CDs. The story follows OUTLAWS.RCS. It uses placed actors, pickups, original INF controllers, player damage, enemy fire and nine weapon slots. Named opponents drive the mission endings except for Train, which uses its scripted exit. The entire campaign has yet to be verified by playing it through.
 
-Remaining work includes underwater visuals and swimming physics, animated textures, enemy movement and attack patterns, special boss behavior, drop timing, original HUD artwork, some puzzle and switch behavior, and comparison of the movie timing and audio mix with the original. More detail is in [the engine notes](outlaw.md).
+Remaining work includes underwater visuals and swimming physics, enemy movement and attack patterns, special boss behavior, drop timing, HUD layout, some puzzle and switch behavior, and comparison of the movie timing and audio mix with the original. More detail is in [the engine notes](outlaw.md).
 
 ## Build
 
@@ -38,12 +38,13 @@ Copy the contents of `build/app` and the entire `game-data` folder into the same
 
 - Start or Escape pauses the game. D-pad or arrows choose the mission and difficulty. Confirm with A or Enter. Select **Start selected mission** to apply the choice.
 - Back or Alt+F1 opens TFE settings and saves. In the TFE menu the right stick moves the pointer and R3 clicks. Graphics settings use the Pinedra path for resolution, aspect, integer HUD scale, filtering, MSAA, mipmaps, lighting and bloom.
-- Left stick moves and right stick looks. Use the right trigger to fire, left trigger or R to reload, and shoulders to cycle weapons. A jumps, B runs, X crouches and Y interacts or restarts after death. L3 uses a doctor bag if available. In water, crouch dives and jump swims upward.
+- Left stick moves and right stick looks. Use the right trigger to fire, left trigger for secondary fire and shoulders to cycle weapons. Right mouse also fires the secondary action. Reload with D-pad down, F4 or R. A jumps, B runs, X crouches and Y interacts or restarts after death. L3 uses a doctor bag if available. In water, crouch dives and jump swims upward.
+- D-pad up or Tab opens the map. Use the map zoom bindings to change scale. D-pad left or F2 toggles the rifle scope after collecting it. D-pad right or F5 toggles inventory.
 - Alt+F5 saves and Alt+F9 loads. Saves belong to this port and are versioned. The old prototype's progress files are incompatible.
 - Launch with `--paused`, `--gallery`, or a level name such as `TRAIN`. The default difficulty is Bad. Choose `--good` or `--ugly` for the other settings. Use or jump skips a movie.
 
 ## Validation
 
-Run `sh run-hdmi.sh --check` with both discs prepared and the Pinedra core loaded. Repeat with `--good` and `--ugly`. Inspect the log for ten **Tested** records ending with RANCH and no test failures. This mode exercises rendering, simulation, in-memory save restoration and selected scripted actions directly. It does not walk every route or validate every encounter. Use `--movie-test` to test the Ranch clip and return to the game.
+Run `sh run-hdmi.sh --check` with both discs prepared and the Pinedra core loaded. Repeat with `--good` and `--ugly`. Inspect the log for ten **Tested** records ending with RANCH and no test failures. This mode exercises rendering, simulation, in-memory save restoration and scripted actions directly. Checks include the Hideout brass door, Town guestbook and shovel, Train paired doors and exit, Mill gear counter, Cliff lock, water transitions, key drops and the Ranch window. It does not walk every route or validate every encounter. Use `--movie-test` to test the Ranch clip and return to the game.
 
 The wrapper scripts are GPL v2. The engine, SDK, original game files and media retain their respective licenses.

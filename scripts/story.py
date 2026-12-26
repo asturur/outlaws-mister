@@ -47,6 +47,7 @@ def campaign(read1, read2, out, lab, save):
         aliases = {'GWTRAI~1.PCX': 'GWTRAIN1.PCX', 'GWTRAI~2.PCX': 'GWTRAIN2.PCX',
                    'LOG2.PCX': 'GW_LOG2.PCX', 'GCGRAN~2.PCX': 'GCBGRAN.PCX'}
         count = 0
+        programs = []
         for fields in lines(lvt):
             if fields[0] in ('PALETTE:', 'CMAP:'):
                 key = fields[1]+'.PCX'
@@ -57,7 +58,32 @@ def campaign(read1, read2, out, lab, save):
                 continue
             key = aliases.get(fields[1], fields[1])
             if key.endswith('.ATX'):
-                key = next((x[1] for x in lines(textures[key]) if len(x)>1 and x[0]=='TEXTURE'), '')
+                script = list(lines(textures[key]))
+                key = ''
+                programs.append(f'ANIM {count}')
+                for row in script:
+                    op = row[0]
+                    if op in ('ATX','INST'):
+                        continue
+                    if op == 'TEXTURE':
+                        if not key:
+                            key = row[1]
+                        frame = f'A{count}_{len(programs)}.PCX'
+                        selected[frame] = textures[row[1]]
+                        programs.append(f'FRAME {frame}')
+                    elif op == 'START_SOUND':
+                        wav = row[-1]+'.WAV'
+                        if re.fullmatch(r'[A-Z0-9_-]+\.WAV', wav) and wav in sounds:
+                            resources[wav] = sounds[wav]
+                        else:
+                            wav = '-'
+                        programs.append('SOUND '+wav)
+                    elif op in ('RATE','GOTO'):
+                        programs.append(f'{op} {int(row[-1])}')
+                    elif op == 'STOP':
+                        programs.append('STOP')
+                    else:
+                        raise ValueError(f'Unexpected ATX instruction {op}')
                 if not key:
                     raise ValueError(f'Missing animation frame in {name}')
             if key not in textures:
@@ -65,6 +91,7 @@ def campaign(read1, read2, out, lab, save):
                 key = 'DEFAULT.PCX'
             selected[f'T{count}.PCX'] = textures[key]
             count += 1
+        selected['ANIM.TXT'] = ('\n'.join(programs)+'\n').encode('ascii')
         save(selected, out / name)
         print(f'{name} from disc {disc}, {count} textures')
     save(resources, out)

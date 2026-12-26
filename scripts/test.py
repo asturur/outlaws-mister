@@ -89,6 +89,25 @@ class CampaignTests(unittest.TestCase):
                     keys.add(int(loot[4]))
         self.assertEqual(keys, {100, 101, 102})
 
+    def test_animations(self):
+        programs = 0
+        for manifest in DATA.glob('story/*/ANIM.TXT'):
+            rows = list(lines(manifest.read_bytes()))
+            starts = [i for i, row in enumerate(rows) if row[0] == 'ANIM']
+            programs += len(starts)
+            for start, end in zip(starts, starts[1:]+[len(rows)]):
+                code = rows[start+1:end]
+                self.assertEqual(code[0][0], 'RATE')
+                self.assertTrue(any(op[0]=='FRAME' for op in code))
+                for op in code:
+                    if op[0] == 'FRAME':
+                        self.assertTrue((manifest.parent/op[1]).is_file())
+                    if op[0] == 'SOUND' and op[1] != '-':
+                        self.assertTrue((DATA/'story'/op[1]).is_file())
+                    if op[0] == 'GOTO':
+                        self.assertIn(int(op[1]), range(len(code)))
+        self.assertEqual(programs, 20)
+
     def test_water(self):
         pairs = 0
         for level in DATA.glob('story/*/WORLD.LVT'):
