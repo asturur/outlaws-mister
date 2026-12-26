@@ -95,7 +95,13 @@ def prepare(read, out):
     weapons = lab(read("OLWEAP.LAB"))
     for name in ("CIDJAMES.ITM", "PLAYER.ITM", "INTHEART.NWX", "INTNERGY.NWX", "NUMBERS.NWX"):
         selected[name] = objects[name]
-    selected["AIR.PHY"] = lab(read("OUTLAWS.LAB"))["AIR.PHY"]
+    for icon in ("INTERFAC", "IBADGE", "IDOCBAG", "IELIXER", "ISCOPE", "IIRONKEY", "IBRSSKEY",
+                 "ISTEEKEY", "ISQRKEYA", "ISQRKEYB", "ISQRKEYC", "ISQRKEYD", "ISQRKEYE", "IRKEY",
+                 "IINK", "ISHOVEL", "ICROWBAR", "IGEAR1", "IDOC", "ICHICK", "IBPLATE", "IOIL", "ILANTERN"):
+        selected[icon + ".NWX"] = objects[icon + ".NWX"]
+    system = lab(read("OUTLAWS.LAB"))
+    for name in ("AIR.PHY", "INFO.LAF", "HBADGE.NWX"):
+        selected[name] = system[name]
     for name in ("IPISTOL.ITM", "IJPISTOL.NWX", "IRIFLE.ITM", "IJRIFLE.NWX", "ISGUN.ITM", "IJSHTGUN.NWX"):
         selected[name] = weapons[name]
     for actor in ["HORSEND", "MAX", "POODLE", "SQUIRREL"] + [f"BGY{i}" for i in range(1, 10)]:
@@ -110,7 +116,7 @@ def prepare(read, out):
     sounds = lab(read("OLSFX.LAB"))
     for name in ("PISTOL", "PRELOAD", "PISTOUT", "JAJUMP", "LANDLITE", "UNLOCK", "COOL2", "HVYSTOP",
                  "SINGLE", "RIFLE", "SRELOAD", "RRELOAD", "JADIE", "RICOCHET", "DOUBLE", "SAWED", "GATLSHOT", "JAB",
-                 "THROW", "EXPLODE", "CONNECT"):
+                 "THROW", "EXPLODE", "CONNECT", "CASHOPEN"):
         selected[name + ".WAV"] = sounds[name + ".WAV"]
     save(selected, out)
     print(f"Gallery: {len(selected)} local resources in {out}")

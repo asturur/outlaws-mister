@@ -109,7 +109,7 @@ def actors(archive, placements, selected, sounds, resources):
             return name
         return '-'
 
-    definitions, loot, profiles = [], [], []
+    definitions, loot, profiles, pickup_messages = [], [], [], []
     names = {f[1] for f in lines(placements) if f[0] == 'NAME:'}
     drops = {fields(name).get('DROP_ITEM', '') for name in names}
     for name in sorted(names | {f[:-4] for f in drops if f.endswith('.ITM')}):
@@ -140,6 +140,9 @@ def actors(archive, placements, selected, sounds, resources):
         if name in names:
             definitions.append(' '.join(data))
         if kind == 'PICKUP':
+            message = spec.get('PICKUP_MSG', spec.get('PICKUP_MSG1', ''))
+            if message.isdecimal():
+                pickup_messages.append(f'{name} {message}')
             extras = []
             for slot in ('1', '2'):
                 if 'PICKUP' in spec and 'PICKUP'+slot in spec:
@@ -153,6 +156,7 @@ def actors(archive, placements, selected, sounds, resources):
                                       sound(spec,'HIT_SOUND'), sound(spec,'DIE_SOUND'))))
         if anim.endswith('.NWX'):
             selected[anim] = archive[anim]
+    selected['PICKUPS.TXT'] = ('\n'.join(pickup_messages)+'\n').encode('ascii')
     selected['LOOT.TXT'] = ('\n'.join(loot)+'\n').encode('ascii')
     selected['COMBAT.TXT'] = ('\n'.join(profiles)+'\n').encode('ascii')
     selected['ACTORS.TXT'] = ('\n'.join(definitions)+'\n').encode('ascii')

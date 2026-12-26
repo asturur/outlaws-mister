@@ -4,7 +4,11 @@ This development port runs Outlaws in The Force Engine on MiSTer with Pinedra. T
 
 **Campaign status** — Gallery and all nine story levels load from your own CDs. The story follows OUTLAWS.RCS. It uses placed actors, pickups, original INF controllers, player damage, enemy fire and nine weapon slots. Named opponents drive the mission endings except for Train, which uses its scripted exit. The entire campaign has yet to be verified by playing it through.
 
-Gunmen use directional walk, fire, hit and death sequences from the CD. Fallen gunmen remain on the ground. The HUD uses the original card art. Each heart represents up to ten health points. Bullet cards show loaded rounds and the number cards show reserves. The Gatling gun uses a combined count. Run the data preparation step again when upgrading from a build without `NUMBERS.NWX`. Existing version 5 saves still load.
+Gunmen use directional walk, fire, hit and death sequences from the CD. Fallen gunmen remain on the ground. The status bar, cards, rifle scope, inventory art and message font come from your CDs. When upgrading, rerun the two-disc preparation command and copy the updated game-data folder with the new executable. Existing version 5 saves still load.
+
+The bar uses its native 640-pixel width, centered at the bottom, with an optional 2x scale at 1280×720. Ammo sits on the left. Each Gatling card represents up to ten loaded rounds. Reserve cards disappear at zero. Each heart on the right represents up to ten health points. The middle gauge shows stamina and switches to air while submerged. The rifle sight magnifies only the view inside the lens.
+
+Stamina and air are visual estimates. Exhaustion and drowning penalties are not implemented. Armor absorbs incoming gunfire one point at a time. The lantern brightens the current sector and consumes one unit of oil per second. These rates and the badge display timing are provisional.
 
 Remaining work includes underwater visuals and swimming physics, enemy movement and attack patterns, special boss behavior, drop timing, exact HUD spacing, some puzzle and switch behavior, and comparison of the movie timing and audio mix with the original. More detail is in [the engine notes](outlaw.md).
 
@@ -41,7 +45,7 @@ Copy the contents of `build/app` and the entire `game-data` folder into the same
 - Start or Escape pauses the game. D-pad or arrows choose the mission and difficulty. Confirm with A or Enter. Select **Start selected mission** to apply the choice.
 - Back or Alt+F1 opens TFE settings and saves. In the TFE menu the right stick moves the pointer and R3 clicks. Graphics settings use the Pinedra path for resolution, aspect, integer HUD scale, filtering, MSAA, mipmaps, lighting and bloom.
 - Left stick moves and right stick looks. Use the right trigger to fire, left trigger for secondary fire and shoulders to cycle weapons. Right mouse also fires the secondary action. Reload with D-pad down, F4 or R. A jumps, B runs, X crouches and Y interacts or restarts after death. L3 uses a doctor bag if available. In water, crouch dives and jump swims upward.
-- D-pad up or Tab opens the map. Use the map zoom bindings to change scale. D-pad left or F2 toggles the rifle scope after collecting it. D-pad right or F5 toggles inventory.
+- D-pad up or Tab opens the map. Use the map zoom bindings to change scale. D-pad left or F2 toggles the rifle scope after collecting it. D-pad right or F5 opens and closes inventory. With inventory open, cycle items using the shoulder buttons and press Y to select. Selecting a doctor bag uses it when hurt. Selecting the lantern toggles it if you have oil. L or F8 also toggles the lantern.
 - Alt+F5 saves and Alt+F9 loads. Saves belong to this port and are versioned. The old prototype's progress files are incompatible.
 - Launch with `--paused`, `--gallery`, or a level name such as `TRAIN`. The default difficulty is Bad. Choose `--good` or `--ugly` for the other settings. Use or jump skips a movie.
 

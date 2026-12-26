@@ -57,6 +57,31 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(tag, b"FRMT", name)
             self.assertGreaterEqual(frames, count, name)
 
+    def test_hud_resources(self):
+        panel = (DATA/"INTERFAC.NWX").read_bytes()
+        self.assertEqual(struct.unpack_from("<II", panel, 52), (640, 43))
+        font = (DATA/"INFO.LAF").read_bytes()
+        count, size, height, baseline = struct.unpack_from("<4I", font)
+        self.assertEqual(count, 256)
+        self.assertLessEqual(baseline, height)
+        self.assertEqual(len(font), 32 + 18*count + size)
+        for i in range(count):
+            offset, width, rows = struct.unpack_from("<I4xII", font, 544 + 16*i)
+            self.assertLessEqual(offset + width*rows, size)
+        self.assertTrue((DATA/"CASHOPEN.WAV").is_file())
+        for name in ("IBRSSKEY", "IIRONKEY", "ILANTERN", "IOIL", "IBPLATE", "IDOCBAG", "ISCOPE"):
+            data = (DATA/(name+".NWX")).read_bytes()
+            offset, = struct.unpack_from("<I", data, 24)
+            self.assertEqual(struct.unpack_from("<I", data, offset+4)[0], 4)
+
+    def test_pickup_labels(self):
+        for folder in DATA.glob("story/*/LOOT.TXT"):
+            items = {f[0] for f in lines(folder.read_bytes())}
+            labels = dict(lines((folder.parent/"PICKUPS.TXT").read_bytes()))
+            self.assertTrue(labels.keys() <= items)
+            if folder.parent.name == "HIDEOUT":
+                self.assertEqual(labels["GBRSSKEY"], "301")
+
     def test_routes(self):
         route = [f[1] for f in lines((DATA/'story/OUTLAWS.RCS').read_bytes()) if f[0] == 'LEVEL:']
         self.assertEqual(route, 'HIDEOUT TOWN TRAIN CANYON MILL SIMMS MINER CLIFF RANCH'.split())

@@ -22,6 +22,7 @@ __pycache__/
 *.lvb
 *.obb
 
+*.[Ll][Aa][Ff]
 *.[Ii][Nn][Ff]
 *.[Ii][Tt][Mm]
 *.[Pp][Hh][Yy]
