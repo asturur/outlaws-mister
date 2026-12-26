@@ -69,6 +69,44 @@ class CampaignTests(unittest.TestCase):
             self.assertIn(b'CD_TRACK', (folder/'WORLD.MSC').read_bytes().upper())
         self.assertEqual(total, 742)
 
+    def test_objective_connectivity(self):
+        # A necessary condition only. This graph ignores vertical clearance,
+        # locks, mover timing and the player's collision radius.
+        for level in DATA.glob('story/*/WORLD.LVT'):
+            folder = level.parent
+            actors = {r[0]:r for r in lines((folder/'ACTORS.TXT').read_bytes())}
+            sectors = {}
+            links = []
+            for row in lines(level.read_bytes()):
+                if row[0]=='SECTOR':
+                    sectors[row[1]] = len(links)
+                    links.append([])
+                elif row[0]=='VADJOIN' and int(row[1])>=0:
+                    links[-1].append(int(row[1]))
+                elif row[0]=='WALL:' and not int(row[31]) & 0x800:
+                    links[-1].extend(int(row[i]) for i in (23,27) if int(row[i])>=0)
+            objects = [r for r in lines((folder/'OBJECTS.OBT').read_bytes())
+                       if r[0]=='NAME:' and r[5] in sectors]
+            spawn = next(r for r in objects if r[1]=='PLAYER')
+            pending = [sectors[spawn[5]]]
+            reached = set(pending)
+            for room in pending:
+                for adjacent in links[room]:
+                    if adjacent not in reached:
+                        reached.add(adjacent)
+                        pending.append(adjacent)
+            for mask in (0x10000000, 0x20000000, 0x80000000):
+                bosses = 0
+                for obj in objects:
+                    if obj[1] not in actors or not int(obj[20]) & mask:
+                        continue
+                    profile = actors[obj[1]]
+                    boss = profile[1]=='BOSS'
+                    if boss or 100<=int(profile[4])<=112:
+                        self.assertIn(sectors[obj[5]], reached, (folder.name,obj[1],mask))
+                        bosses += int(boss)
+                self.assertGreater(bosses, 0, (folder.name,mask))
+
     def test_combat_profiles(self):
         keys = set()
         for combat in DATA.glob('story/*/COMBAT.TXT'):
