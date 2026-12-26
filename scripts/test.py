@@ -48,6 +48,15 @@ DATA = ROOT/'game-data'
 
 @unittest.skipUnless((DATA/'story/OUTLAWS.RCS').exists(), 'Prepare the two discs for campaign checks')
 class CampaignTests(unittest.TestCase):
+    def test_hud_cards(self):
+        for name, count in (("INTHEART.NWX", 3), ("NUMBERS.NWX", 20), ("IJPISTOL.NWX", 12)):
+            data = (DATA/name).read_bytes()
+            self.assertEqual(data[:4], b"WAXF", name)
+            offset, = struct.unpack_from("<I", data, 24)
+            tag, frames = struct.unpack_from("<4sI", data, offset)
+            self.assertEqual(tag, b"FRMT", name)
+            self.assertGreaterEqual(frames, count, name)
+
     def test_routes(self):
         route = [f[1] for f in lines((DATA/'story/OUTLAWS.RCS').read_bytes()) if f[0] == 'LEVEL:']
         self.assertEqual(route, 'HIDEOUT TOWN TRAIN CANYON MILL SIMMS MINER CLIFF RANCH'.split())

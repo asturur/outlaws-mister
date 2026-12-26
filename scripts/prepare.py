@@ -93,7 +93,7 @@ def prepare(read, out):
     selected["GALLERY.INF"] = geo["GALLERY.INF"]
     objects = lab(read("OLOBJ.LAB"))
     weapons = lab(read("OLWEAP.LAB"))
-    for name in ("CIDJAMES.ITM", "PLAYER.ITM", "INTHEART.NWX", "INTNERGY.NWX"):
+    for name in ("CIDJAMES.ITM", "PLAYER.ITM", "INTHEART.NWX", "INTNERGY.NWX", "NUMBERS.NWX"):
         selected[name] = objects[name]
     selected["AIR.PHY"] = lab(read("OUTLAWS.LAB"))["AIR.PHY"]
     for name in ("IPISTOL.ITM", "IJPISTOL.NWX", "IRIFLE.ITM", "IJRIFLE.NWX", "ISGUN.ITM", "IJSHTGUN.NWX"):

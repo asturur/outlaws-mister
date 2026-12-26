@@ -4,7 +4,9 @@ This development port runs Outlaws in The Force Engine on MiSTer with Pinedra. T
 
 **Campaign status** — Gallery and all nine story levels load from your own CDs. The story follows OUTLAWS.RCS. It uses placed actors, pickups, original INF controllers, player damage, enemy fire and nine weapon slots. Named opponents drive the mission endings except for Train, which uses its scripted exit. The entire campaign has yet to be verified by playing it through.
 
-Remaining work includes underwater visuals and swimming physics, enemy movement and attack patterns, special boss behavior, drop timing, HUD layout, some puzzle and switch behavior, and comparison of the movie timing and audio mix with the original. More detail is in [the engine notes](outlaw.md).
+Gunmen use directional walk, fire, hit and death sequences from the CD. Fallen gunmen remain on the ground. The HUD uses the original card art. Each heart represents up to ten health points. Bullet cards show loaded rounds and the number cards show reserves. The Gatling gun uses a combined count. Run the data preparation step again when upgrading from a build without `NUMBERS.NWX`. Existing version 5 saves still load.
+
+Remaining work includes underwater visuals and swimming physics, enemy movement and attack patterns, special boss behavior, drop timing, exact HUD spacing, some puzzle and switch behavior, and comparison of the movie timing and audio mix with the original. More detail is in [the engine notes](outlaw.md).
 
 ## Build
 
@@ -45,6 +47,6 @@ Copy the contents of `build/app` and the entire `game-data` folder into the same
 
 ## Validation
 
-Run `sh run-hdmi.sh --check` with both discs prepared and the Pinedra core loaded. Repeat with `--good` and `--ugly`. Inspect the log for ten **Tested** records ending with RANCH and no test failures. This mode exercises rendering, simulation, in-memory save restoration and scripted actions directly. Checks include the Hideout brass door, Town guestbook and shovel, Train paired doors and exit, Mill gear counter, Cliff lock, water transitions, key drops and the Ranch window. It does not walk every route or validate every encounter. Use `--movie-test` to test the Ranch clip and return to the game.
+Run `sh run-hdmi.sh --check` with both discs prepared and the Pinedra core loaded. Repeat with `--good` and `--ugly`. Inspect the log for ten **Tested** records ending with RANCH and no test failures. This mode exercises rendering, simulation, in-memory save restoration and scripted actions directly. Checks include gunman animation and corpse persistence, masked cover, the Hideout brass door, Town guestbook and shovel, Train paired doors and exit, Mill gear counter, Cliff lock, water transitions, key drops and the Ranch window. It does not walk every route or validate every encounter. Use `--movie-test` to test the Ranch clip and return to the game.
 
 The wrapper scripts are GPL v2. The engine, SDK, original game files and media retain their respective licenses.
