@@ -39,9 +39,30 @@ class GalleryTests(unittest.TestCase):
         self.assertIn("76 sectors, 426 walls, 274 plane triangles per side", result.stdout)
         self.assertIn("19 textures, 14 placements", result.stdout)
         self.assertIn("1204 triangles", result.stdout)
+        self.assertIn("death, respawn and weapon inventory passed", result.stdout)
         self.assertIn("spawn to center range passed", result.stdout)
         self.assertIn("12 plates, 36 actions and bonus gate passed", result.stdout)
         self.assertIn("shooting, reload and reset passed", result.stdout)
+
+    @unittest.skipUnless((ROOT / "game-data/story/OUTLAWS.RCS").exists(), "prepare both discs")
+    def test_campaign(self):
+        app = ROOT / "build/host/outlaws-gallery"
+        data = ROOT / "game-data"
+        result = subprocess.run([app, data, "--inspect"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        order = [line.split()[1] for line in result.stdout.splitlines() if line.startswith("Cleared ")]
+        self.assertEqual(order, "HIDEOUT TOWN TRAIN CANYON MILL SIMMS MINER CLIFF RANCH".split())
+        with tempfile.TemporaryDirectory() as tmp:
+            checkpoint = Path(tmp) / "outlaws.progress"
+            for saved, expected in (("TOWN", "TOWN"), ("MILL", "MILL"), ("COMPLETE", "HIDEOUT")):
+                checkpoint.write_text(saved)
+                result = subprocess.run([app, data, "--campaign", "--check"], cwd=tmp,
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Cleared " + expected, result.stdout)
+                self.assertEqual(checkpoint.read_text(), saved)
+            result = subprocess.run([app, data, "--mission", "10"], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
 
     def test_bad_gameplay_data(self):
         with tempfile.TemporaryDirectory() as tmp:

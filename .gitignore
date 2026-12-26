@@ -26,3 +26,8 @@ __pycache__/
 *.[Ii][Tt][Mm]
 *.[Pp][Hh][Yy]
 *.[Ww][Aa][Vv]
+*.[Ll][Vv][Tt]
+*.[Oo][Bb][Tt]
+*.[Rr][Cc][Ss]
+outlaws.progress*
+outlaws.test-progress*

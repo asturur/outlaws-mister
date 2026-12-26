@@ -1,5 +1,6 @@
 """Read only the Gallery resources from the user's second disc or installed LABs."""
 import argparse
+from story import campaign, source
 import os
 from pathlib import Path
 import re
@@ -95,14 +96,20 @@ def prepare(read, out):
     for name in ("CIDJAMES.ITM", "PLAYER.ITM"):
         selected[name] = objects[name]
     selected["AIR.PHY"] = lab(read("OUTLAWS.LAB"))["AIR.PHY"]
-    for name in ("IPISTOL.ITM", "IJPISTOL.NWX"):
+    for name in ("IPISTOL.ITM", "IJPISTOL.NWX", "IRIFLE.ITM", "IJRIFLE.NWX", "ISGUN.ITM", "IJSHTGUN.NWX"):
         selected[name] = weapons[name]
     for actor in ["HORSEND", "MAX", "POODLE", "SQUIRREL"] + [f"BGY{i}" for i in range(1, 10)]:
         for ext in (".ITM", ".NWX"):
             selected[actor + ext] = objects[actor + ext]
     sounds = lab(read("OLSFX.LAB"))
-    for name in ("PISTOL", "PRELOAD", "PISTOUT", "JAJUMP", "LANDLITE", "UNLOCK", "COOL2", "HVYSTOP"):
+    for name in ("PISTOL", "PRELOAD", "PISTOUT", "JAJUMP", "LANDLITE", "UNLOCK", "COOL2", "HVYSTOP",
+                 "SINGLE", "RIFLE", "SRELOAD", "RRELOAD", "JADIE", "RICOCHET"):
         selected[name + ".WAV"] = sounds[name + ".WAV"]
+    save(selected, out)
+    print(f"Gallery: {len(selected)} local resources in {out}")
+
+
+def save(selected, out):
     out.mkdir(parents=True, exist_ok=True)
     for name, blob in selected.items():
         dest = out / name
@@ -114,20 +121,19 @@ def prepare(read, out):
             with tempfile.NamedTemporaryFile(dir=out, delete=False) as tmp:
                 tmp.write(blob)
             os.replace(tmp.name, dest)
-    print(f"Gallery: {len(selected)} local resources in {out}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="OUTLAWS_2.BIN or directory with CD 2 LAB files")
     parser.add_argument("--out", type=Path, default=Path("game-data"))
+    parser.add_argument("--disc1", type=Path, help="Also prepare the story from both discs")
     args = parser.parse_args()
     try:
-        if args.source.is_dir():
-            paths = {p.name.upper(): p for p in args.source.iterdir()}
-            prepare(lambda key: paths[key].read_bytes(), args.out)
-        else:
-            with args.source.open("rb") as f:
-                prepare(cd_files(f), args.out)
+        with source(args.source, cd_files) as read2:
+            prepare(read2, args.out)
+            if args.disc1:
+                with source(args.disc1, cd_files) as read1:
+                    campaign(read1, read2, args.out / "story", lab, save)
     except (ValueError, KeyError, OSError, struct.error) as error:
         parser.exit(1, f"Cannot prepare Gallery: {error}\n")

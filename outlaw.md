@@ -1,5 +1,15 @@
 # Outlaws support in The Force Engine on MiSTer
 
+## Combat campaign status
+
+Use [the updated controls and tests](README.md) with the revision pinned in `scripts/setup.sh`. The prototype reads the nine RCS entries in order and prepares per-map LVT, OBT, PCX, palettes and colormaps from both discs. It uses the first texture of each ATX instruction list. Four texture aliases are best-effort matches. Z.PCX in Mill and RWRDROC01.PCX in Ranch fall back to DEFAULT.PCX. Verify them against original footage. The renderer uses alternate adjoins to recover split openings, chooses the closest floor for travel, and clips the visible sector set using horizontal and vertical portal intervals. Slopes, vertical links and general animated geometry need further work.
+
+Current gameplay uses four gunmen around the player start. The roster prefers reachable authored positions with unobstructed sightlines and fills vacancies in the start sector. These are custom combat encounters. The story INF scripts, authentic mission completion and boss logic remain future work. The chapter checkpoint stores a mission name and refreshes the loadout on entry. The first valid start with a matching sector is used for ordinary levels. For Miner the invalid sector-zero start is skipped.
+
+Every eighth 120 Hz tick, gunmen test sight through open portals. They approach, strafe in their sector, recoil on hits, aim and shoot. The range stalls keep their gunmen stationary. Cover, movement, distance and crouch affect incoming fire. Enemy movement, hit chances, damage, firing intervals and the starting shotgun ammunition are provisional. The weapons use separate loaded and reserve counts. IRIFLE and ISGUN give capacity, range, pellet count, spread and damage. IJ asset banks provide the first-person frames. The tests cover protected and exposed player positions, lethal damage, restart, switching, reload, all nine firefights and chapter transitions.
+
+MiSTer passed the headless checks and the rendered route on the Pinedra SDK core. At 800 × 600 HDMI, two 300-frame starting views measured 59.16 FPS on Hideout and 56.48 FPS on Town after portal culling. These are short scene samples. Validate moving viewpoints, controller mappings and audible output separately.
+
 ## Gallery gameplay status
 
 The [build and test instructions](README.md) cover the standalone Gallery prototype in `TFE_Outlaws/Gallery` on the engine’s `pinedra-outlaws` branch. The engine revision is pinned by `scripts/setup.sh`. This still bypasses TFE’s runtime LAB reader and game selection. The baseline descriptions below refer to the original Dark Forces checkout.
@@ -8,7 +18,7 @@ The player and weapon profile comes from CD 2 AIR.PHY, PLAYER.ITM, CIDJAMES.ITM 
 
 Gallery’s 12 one-shot line triggers each control a light, shutter and pressure plate. The CRITTERS ceiling consumes NEXT_STOP events from the first nine lanes. Its seventh advance opens the passage. The FLICKER and FLICK2 sectors share a light cycle. The horse interaction uses HORSEND’s radius and ends the session. This is a Gallery-specific subset of INF behavior. General message routing, event masks, timing and collision with moving actors remain open.
 
-`--check` exercises the continuous route from spawn to the center lane, grate collision, two shots on BGY5, cartridge accounting, reset, every trigger and the horse exit. This passes on the host and under ARMv7 emulation. Actual MiSTer input, display, audio and performance need a hardware run. Compare against original gameplay before treating run speed, crouch, weapon cadence, static target poses or the distinct-target score as accurate. The primary shot uses an instantaneous ray through open sectors and a sprite opacity test. No AI or campaign state is simulated.
+`--check` exercises the continuous route from spawn to the center lane, grate collision, two shots on BGY5, cartridge accounting, reset, every trigger and the horse exit. This passes on the host and under ARMv7 emulation. See the hardware notes above for subsequent tests. Compare against original gameplay before treating run speed, crouch, weapon cadence, static target poses or the distinct-target score as accurate. The primary shot uses an instantaneous ray through open sectors and a sprite opacity test. The newer combat work above extends this original Gallery baseline.
 
 Drover revision 597de72e supplied terminology and resource references for this work. The readers, movement, collision, shot handling, sound mixer and triggers were implemented independently against the supplied CD data.
 
